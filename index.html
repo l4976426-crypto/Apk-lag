@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KM Injector Elite UI Base</title>
+    <style>
+        /* --- ESTILOS CSS (Aparência) --- */
+        :root {
+            --primary: #ff1a40; /* Vermelho Neon Principal */
+            --primary-dark: #b3002d; /* Vermelho Escuro */
+            --success: #00ff88; /* Verde Neon para Ativo */
+            --bg-panel: rgba(18, 18, 22, 0.98); /* Fundo do Painel (Quase Preto) */
+            --text-main: #ffffff; /* Texto Branco */
+            --text-sec: #9ba1a6; /* Texto Secundário Cinza */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0c; /* Fundo escuro para destacar o menu */
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            touch-action: none; /* Melhora performance do toque */
+            text-rendering: optimizeSpeed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- BOTÕES FLUTUANTES (Ícones) --- */
+        #main-icon, #lag-btn {
+            position: fixed;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            will-change: transform;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+        }
+
+        /* Botão KM (Menu) */
+        #main-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            top: 50px;
+            left: 30px;
+        }
+
+        /* Botão LAG */
+        #lag-btn {
+            width: 85px;
+            height: 85px;
+            background: linear-gradient(145deg, #222, #111);
+            color: var(--text-main);
+            border-radius: 50%;
+            top: 150px;
+            left: 30px;
+            flex-direction: column;
+            border: 2px solid var(--primary);
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Detalhes do Botão LAG */
+        #seconds-counter { font-size: 13px; color: var(--primary); margin-top: 4px; display: none; }
+        
+        /* Estado ATIVO do Botão LAG (Piscar Verde) */
+        .lag-on { border-color: var(--success) !important; animation: pulse-glow 1.5s infinite; }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 255, 136, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+        }
+
+        /* --- PAINEL DE CONFIGURAÇÕES (O Menu) --- */
+        #config-menu {
+            width: 290px;
+            background: var(--bg-panel);
+            backdrop-filter: blur(10px); /* Efeito de Vidro Embaçado (Se o Android suportar) */
+            border: 1px solid rgba(255, 26, 64, 0.3);
+            border-radius: 24px;
+            padding: 20px;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Centralizado */
+            color: var(--text-main);
+            display: none; /* Escondido por padrão */
+            z-index: 1001;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .menu-header {
+            text-align: center;
+            font-size: 14px;
+            letter-spacing: 2px;
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .row { margin-bottom: 15px; }
+        .row label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 8px; color: var(--text-sec); text-transform: uppercase; }
+        
+        /* GRIDS DE BOTÕES DE FERRAMENTA */
+        .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .btn-tool {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            color: white;
+            padding: 12px 5px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        /* Estado Ativo do Botão de Ferramenta */
+        .btn-tool.active { border-color: var(--success); color: var(--success); background: rgba(0, 255, 136, 0.05); }
+
+        /* ESTILO DOS SLIDERS (Barras) */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: #333; height: 4px; border-radius: 10px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 18px; width: 18px; border-radius: 50%; background: var(--primary); border: 2px solid white; box-shadow: 0 0 5px var(--primary); cursor: pointer; }
+
+        /* BOTÃO SALVAR SETTINGS */
+        .btn-save {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 14px;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 26, 64, 0.3);
+        }
+
+        /* Impede que o toque seja registrado nesses elementos */
+        .ignore-mouse { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="main-icon"><span class="ignore-mouse" style="font-weight:900;">KM</span></div>
+
+    <div id="lag-btn">
+        <div id="status-label" class="ignore-mouse">LAG</div>
+        <div id="seconds-counter" class="ignore-mouse"></div>
+    </div>
+
+    <div id="config-menu">
+        <div class="menu-header">Control Panel Elite</div>
+        
+        <div class="row">
+            <label>Visibilidade dos Botões</label>
+            <div class="tool-grid">
+                <button class="btn-tool" onclick="toggleVis('lag-btn')">👁️ LAG BTN</button>
+                <button class="btn-tool" onclick="toggleVis('main-icon')">👁️ MENU BTN</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <label>Performance Boost (Smooth)</label>
+            <div class="tool-grid">
+                <button id="btn-fps" class="btn-tool" onclick="toggleFPS()">⚡ UNLOCK FPS</button>
+                <button id="btn-sens" class="btn-tool" onclick="toggleSens()">🎯 FAST TOUCH</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <label>Botão Size <span><span id="txt-size">85</span>px</span></label>
+            <input type="range" id="range-size" min="60" max="150" value="85" oninput="updateSize(this.value)">
+        </div>
+
+        <div class="row">
+            <label>Lag Duration <span><span id="txt-time">30</span>s</span></label>
+            <input type="range" id="range-time" min="1" max="60" value="30" oninput="updateTime(this.value)">
+        </div>
+
+        <button class="btn-save" onclick="toggleMenu()">SAVE & APPLY</button>
+        
+        <div style="text-align: center; margin-top: 15px;">
+            <span onclick="location.reload()" style="font-size: 9px; color: #444; cursor: pointer;">HARD RESET INTERFACE</span>
+        </div>
+    </div>
+
+    <script>
+        /* --- LÓGICA JAVASCRIPT (Funcionalidade) --- */
+        let lagAtivo = false;
+        let tempoTotal = 30;
+        let segundosRestantes = 0;
+        let intervalo;
+
+        // 1. Funções de Otimização de Performance
+        function toggleFPS() {
+            const btn = document.getElementById('btn-fps');
+            btn.classList.toggle('active');
+            if(btn.classList.contains('active')) {
+                // Simula "desbloqueio" de quadros mudando comportamento de scroll
+                document.documentElement.style.scrollBehavior = "auto";
+                btn.innerText = "⚡ FPS UNLOCKED";
+            } else {
+                btn.innerText = "⚡ UNLOCK FPS";
+            }
+        }
+
+        function toggleSens() {
+            const btn = document.getElementById('btn-sens');
+            btn.classList.toggle('active');
+            if(btn.classList.contains('active')) {
+                // Ativa modo "Toque Rápido" (manipulation remove delay de 300ms)
+                btn.innerText = "🎯 TOUCH ACTIVE";
+                document.body.style.touchAction = "manipulation";
+            } else {
+                btn.innerText = "🎯 FAST TOUCH";
+                document.body.style.touchAction = "none";
+            }
+        }
+
+        // 2. Funções de Interface do Menu
+        function toggleMenu() {
+            const menu = document.getElementById('config-menu');
+            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function toggleVis(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === 'none') ? 'flex' : 'none';
+        }
+
+        function updateSize(v) {
+            const btn = document.getElementById('lag-btn');
+            document.getElementById('txt-size').innerText = v;
+            btn.style.width = v + 'px';
+            btn.style.height = v + 'px';
+            btn.style.fontSize = (v / 4.5) + 'px'; // Ajusta tamanho do texto proporcionalmente
+        }
+
+        function updateTime(v) {
+            tempoTotal = parseInt(v);
+            document.getElementById('txt-time').innerText = v;
+        }
+
+        // 3. Lógica da Função LAG (Contador)
+        function handleLagLogic() {
+            if (lagAtivo) return desativarLag(); // Se já está ativo, clica para desativar
+            
+            lagAtivo = true;
+            segundosRestantes = tempoTotal;
+            const btn = document.getElementById('lag-btn');
+            const label = document.getElementById('status-label');
+            const counter = document.getElementById('seconds-counter');
+
+            // Ativa visual ativo (Verde e contador)
+            btn.classList.add('lag-on');
+            label.innerText = "ACTIVE";
+            label.style.color = "var(--success)";
+            counter.innerText = segundosRestantes + "s";
+            counter.style.display = "block";
+
+            // Inicia o contador regressivo de 1 em 1 segundo
+            intervalo = setInterval(() => {
+                segundosRestantes--;
+                counter.innerText = segundosRestantes + "s";
+                if (segundosRestantes <= 0) desativarLag(); // Desativa automaticamente quando zerar
+            }, 1000);
+        }
+
+        function desativarLag() {
+            lagAtivo = false;
+            clearInterval(intervalo); // Pára o contador
+            const label = document.getElementById('status-label');
+            const counter = document.getElementById('seconds-counter');
+            document.getElementById('lag-btn').classList.remove('lag-on'); // Remove visual ativo
+            label.innerText = "LAG";
+            label.style.color = "white";
+            counter.style.display = "none";
+        }
+
+        // --- SISTEMA DE ARRASTO FLUIDO (Otimizado com GPU) ---
+        function makeDraggable(el) {
+            let currentX = 0, currentY = 0, initialX, initialY, xOffset = 0, yOffset = 0;
+            let active = false;
+            let isMoving = false; // Diferencia clique de arrasto
+            const isMenu = el.id === 'config-menu';
+
+            el.addEventListener("touchstart", (e) => {
+                // Impede arrasto se tocar em sliders ou botões internos
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+                initialX = e.touches[0].clientX - xOffset;
+                initialY = e.touches[0].clientY - yOffset;
+                active = true;
+            }, {passive: false});
+
+            document.addEventListener("touchend", () => {
+                // Lógica de Clique vs Arrasto
+                if (!isMoving && active) {
+                    if (el.id === 'main-icon') toggleMenu(); // Clique no ícone KM abre menu
+                    if (el.id === 'lag-btn') handleLagLogic(); // Clique no ícone LAG ativa contador
+                }
+                initialX = currentX; initialY = currentY;
+                active = false; isMoving = false;
+            });
+
+            document.addEventListener("touchmove", (e) => {
+                if (active) {
+                    e.preventDefault(); // Impede scroll da página
+                    isMoving = true;
+                    currentX = e.touches[0].clientX - initialX;
+                    currentY = e.touches[0].clientY - initialY;
+                    xOffset = currentX; yOffset = currentY;
+
+                    // Usa requestAnimationFrame para suavidade máxima (GPU)
+                    requestAnimationFrame(() => {
+                        if (isMenu) {
+                            // Mantém o translate(-50%, -50%) e adiciona o movimento
+                            el.style.transform = `translate(calc(-50% + ${currentX}px), calc(-50% + ${currentY}px))`;
+                        } else {
+                            // Usa translate3d para aceleração de hardware
+                            el.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+                        }
+                    });
+                }
+            }, {passive: false});
+        }
+
+        // Aplicar o sistema de arrasto aos elementos flutuantes
+        makeDraggable(document.getElementById("main-icon"));
+        makeDraggable(document.getElementById("lag-btn"));
+        makeDraggable(document.getElementById("config-menu"));
+    </script>
+</body>
+</html>
